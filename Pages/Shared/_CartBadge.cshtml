@@ -1,0 +1,28 @@
+﻿@using OnlineShop.Models
+@using OnlineShop.Pages
+@using System.Text.Json
+@{
+    var cartJson = Context.Session.GetString("ShoppingCart");
+    var cart = cartJson == null
+        ? new
+    List<OnlineShop.Models.CartItem>()
+        :
+    JsonSerializer.Deserialize<List<OnlineShop.Models.CartItem>>(cartJson)!;
+    var cartCount = cart.Sum(XmlConfigurationExtensions => XmlConfigurationExtensions.Quantity);
+
+
+}
+
+
+
+<a asp-page="/Cart" class="position-relative text-decoration-none text-dark">
+    <i class="bi bi-cart3 fs-3"></i>
+    @if (cartCount > 0)
+    {
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              style="font-size: 0.65rem;">
+            @cartCount
+            <span class="visually-hidden">تعداد آیتم‌ها</span>
+        </span>
+    }
+</a>

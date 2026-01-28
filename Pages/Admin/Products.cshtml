@@ -1,0 +1,131 @@
+﻿@page
+@model OnlineShop.Pages.Admin.ProductsModel
+@using OnlineShop.Models
+@{
+    ViewData["Title"] = "پنل ادمین - محصولات";
+}
+
+<div class="container my-5">
+    <h2 class="mb-4 fw-bold text-center" style="color:#5D6D7E;">📦 مدیریت محصولات</h2>
+
+    <!-- فرم افزودن محصول -->
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addProductModal">➕ افزودن محصول جدید</button>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle rounded-3 shadow-sm">
+            <thead style="background-color:#FDEBD0;">
+                <tr>
+                    <th>تصویر</th>
+                    <th>نام محصول</th>
+                    <th>توضیحات</th>
+                    <th>قیمت</th>
+                    <th>موجودی</th>
+                    <th>دسته‌بندی</th>
+                    <th>تاریخ ایجاد</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model.Products)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(product.Image))
+                            {
+                                <img src="@Url.Content("~/uploads/products/" + product.Image)" alt="@product.Name" width="60" height="60" class="rounded" />
+                            }
+                        </td>
+                        <td>@product.Name</td>
+                        <td>@product.Description?.Substring(0, Math.Min(50, product.Description.Length))...</td>
+                        <td>@product.Price.ToString("C")</td>
+                        <td>@product.Stock</td>
+                        <td>@product.Category?.Name</td>
+                        <td>@product.CreateDate.ToString("yyyy/MM/dd")</td>
+                        <td class="d-flex gap-1 flex-wrap">
+                            <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#editProductModal@product.Id">ویرایش</button>
+                            <form method="post" asp-page-handler="Delete" class="d-inline">
+                                <input type="hidden" name="id" value="@product.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">حذف</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <!-- Modal ویرایش محصول -->
+                    <div class="modal fade" id="editProductModal@product.Id" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content rounded-4">
+                                <div class="modal-header" style="background-color:#FDEBD0;">
+                                    <h5 class="modal-title">ویرایش محصول @product.Name</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form method="post" asp-page-handler="Edit" enctype="multipart/form-data">
+                                        <input type="hidden" name="Product.Id" value="@product.Id" />
+                                        <div class="mb-3">
+                                            <label class="form-label">نام محصول</label>
+                                            <input type="text" name="Product.Name" class="form-control" value="@product.Name" required />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">توضیحات</label>
+                                            <textarea name="Product.Description" class="form-control">@product.Description</textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">قیمت</label>
+                                            <input type="number" name="Product.Price" class="form-control" value="@product.Price" step="0.01" required />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">موجودی</label>
+                                            <input type="number" name="Product.Stock" class="form-control" value="@product.Stock" required />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">تصویر جدید (اختیاری)</label>
+                                            <input type="file" name="ProductImage" class="form-control" />
+                                        </div>
+                                        <button type="submit" class="btn btn-success">ذخیره تغییرات</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal افزودن محصول -->
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header" style="background-color:#D6EAF8;">
+                <h5 class="modal-title">افزودن محصول جدید</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-page-handler="Add" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">نام محصول</label>
+                        <input type="text" name="Product.Name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">توضیحات</label>
+                        <textarea name="Product.Description" class="form-control"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">قیمت</label>
+                        <input type="number" name="Product.Price" class="form-control" step="0.01" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">موجودی</label>
+                        <input type="number" name="Product.Stock" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">تصویر محصول</label>
+                        <input type="file" name="ProductImage" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-primary">افزودن محصول</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

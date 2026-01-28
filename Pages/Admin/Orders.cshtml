@@ -1,0 +1,94 @@
+﻿@page
+@model OnlineShop.Pages.Admin.OrdersModel
+@using OnlineShop.Models
+@{
+    ViewData["Title"] = "پنل ادمین - سفارش‌ها";
+}
+
+<div class="container my-5">
+    <h2 class="mb-4 fw-bold text-center" style="color:#5D6D7E;">🛒 مدیریت سفارش‌ها</h2>
+
+    <div class="mb-3 d-flex justify-content-between flex-wrap gap-2">
+        <input type="text" id="searchInput" class="form-control w-auto rounded-3" placeholder="جستجو بر اساس نام یا ایمیل" />
+        <select id="statusFilter" class="form-select w-auto rounded-3">
+            <option value="">همه وضعیت‌ها</option>
+            <option value="Pending">در انتظار</option>
+            <option value="Paid">پرداخت شده</option>
+            <option value="Cancelled">لغو شده</option>
+        </select>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle rounded-3 shadow-sm">
+            <thead style="background-color:#FDEBD0;">
+                <tr>
+                    <th>شناسه</th>
+                    <th>مشتری</th>
+                    <th>ایمیل</th>
+                    <th>مجموع</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody id="ordersTable">
+                @foreach (var order in Model.Orders)
+                {
+                    var statusColor = order.Status switch
+                    {
+                        OrderStatus.Paid => "bg-success text-white",
+                        OrderStatus.Cancelled => "bg-danger text-white",
+                        _ => "bg-warning text-dark"
+                    };
+                    <tr class="align-middle">
+                        <td>@order.Id</td>
+                        <td>@order.CustomerName</td>
+                        <td>@order.CustomerEmail</td>
+                        <td>@order.Total.ToString("C")</td>
+                        <td class="@statusColor text-center fw-semibold rounded-2">@order.Status</td>
+                        <td>@order.CreatedAt.ToString("yyyy/MM/dd")</td>
+                        <td class="d-flex gap-1 flex-wrap">
+                            <form method="post" asp-page-handler="Paid" class="d-inline">
+                                <input type="hidden" name="id" value="@order.Id" />
+                                <button type="submit" class="btn btn-sm btn-success">پرداخت شد</button>
+                            </form>
+                            <form method="post" asp-page-handler="Cancelled" class="d-inline">
+                                <input type="hidden" name="id" value="@order.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">لغو</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const table = document.getElementById('ordersTable');
+
+        function filterTable() {
+            const search = searchInput.value.toLowerCase();
+            const status = statusFilter.value;
+            for (let row of table.rows) {
+                const name = row.cells[1].innerText.toLowerCase();
+                const email = row.cells[2].innerText.toLowerCase();
+                const rowStatus = row.cells[4].innerText;
+
+                if ((name.includes(search) || email.includes(search)) &&
+                    (status === "" || rowStatus === status)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            }
+        }
+
+        searchInput.addEventListener('input', filterTable);
+        statusFilter.addEventListener('change', filterTable);
+    </script>
+}
+

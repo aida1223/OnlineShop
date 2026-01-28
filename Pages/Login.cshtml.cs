@@ -1,0 +1,48 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.ComponentModel.DataAnnotations;
+
+namespace OnlineShop.Pages
+{
+    public class LoginModel : PageModel
+    {
+        private readonly SignInManager<IdentityUser> _signInManager;
+        public LoginModel(SignInManager<IdentityUser> signInManager)
+        {
+            _signInManager = signInManager;
+        }
+
+        [BindProperty]
+        public LoginInput Input { get; set; } = new();
+
+        public class LoginInput
+        {
+            [Required]
+            public string Email { get; set; } = string.Empty;
+            [Required]
+            public string Password { get; set; } = string.Empty;
+            public bool RememberMe { get; set; }
+
+
+
+        }
+        public async Task<IActionResult> OnPostAsync()
+        {
+            if (!ModelState.IsValid) return Page();
+            var result = await _signInManager.PasswordSignInAsync(
+              Input.Email,
+              Input.Password,
+              Input.RememberMe, 
+              lockoutOnFailure: false);
+            if (result.Succeeded)
+            {
+                return RedirectToPage("/Index");
+            }
+            ModelState.AddModelError(string.Empty, "Invalid login attemp");
+            return Page();
+
+
+        }
+    }
+}
